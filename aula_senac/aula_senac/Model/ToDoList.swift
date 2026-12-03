@@ -10,18 +10,17 @@ import SwiftData
 
 @Model
 final class TodoList {
-    var id: UUID
-    var title: String
-    var createdAt: Date
+    var id: UUID = UUID()
+    var title: String = ""
+    var createdAt: Date = Date.now
 
     @Relationship(deleteRule: .cascade, inverse: \TodoItem.list)
-    var items: [TodoItem]
+    var items: [TodoItem]? = []   // ← opcional agora
 
-    init(
-        id: UUID = UUID(),
-        title: String,
-        createdAt: Date = .now,
-        items: [TodoItem] = []
+    init(id: UUID = UUID(),
+         title: String,
+         createdAt: Date = .now,
+         items: [TodoItem] = []
     ) {
         self.id = id
         self.title = title

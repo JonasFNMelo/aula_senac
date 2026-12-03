@@ -18,7 +18,12 @@ final class ListDetailViewModel {
     var isShowingNewItemSheet = false
 
     var sortedItems: [TodoItem] {
-        list.items.sorted { lhs, rhs in
+        sorted(list.items ?? [])
+    }
+
+    /// Ordena itens vindos de um @Query: pendentes primeiro, mais novos no topo.
+    func sorted(_ items: [TodoItem]) -> [TodoItem] {
+        items.sorted { lhs, rhs in
             if lhs.isCompleted != rhs.isCompleted {
                 return !lhs.isCompleted
             }
@@ -42,22 +47,36 @@ final class ListDetailViewModel {
 
         let newItem = TodoItem(title: trimmedTitle, list: list)
         context.insert(newItem)
+        save()
     }
 
     func toggleCompletion(for item: TodoItem) {
         item.isCompleted.toggle()
+        save()
     }
 
     func deleteItem(_ item: TodoItem) {
         modelContext?.delete(item)
+        save()
     }
 
     func deleteItems(at offsets: IndexSet) {
+        deleteItems(at: offsets, from: sortedItems)
+    }
+
+    func deleteItems(at offsets: IndexSet, from currentItems: [TodoItem]) {
         guard let context = modelContext else { return }
-        let currentItems = sortedItems
         for index in offsets {
             guard currentItems.indices.contains(index) else { continue }
             context.delete(currentItems[index])
         }
+        save()
+    }
+
+    /// Salva na hora. O CloudKit só envia (export) o que já foi salvo,
+    /// e o autosave do SwiftData pode demorar.
+    private func save() {
+        guard let modelContext, modelContext.hasChanges else { return }
+        try? modelContext.save()
     }
 }

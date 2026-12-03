@@ -10,18 +10,17 @@ import SwiftData
 
 @Model
 final class TodoItem {
-    var id: UUID
-    var title: String
-    var isCompleted: Bool
-    var createdAt: Date
+    var id: UUID = UUID()
+    var title: String = ""
+    var isCompleted: Bool = false
+    var createdAt: Date = Date.now
     var list: TodoList?
 
-    init(
-        id: UUID = UUID(),
-        title: String,
-        isCompleted: Bool = false,
-        createdAt: Date = .now,
-        list: TodoList? = nil
+    init(id: UUID = UUID(),
+         title: String,
+         isCompleted: Bool = false,
+         createdAt: Date = .now,
+         list: TodoList? = nil
     ) {
         self.id = id
         self.title = title

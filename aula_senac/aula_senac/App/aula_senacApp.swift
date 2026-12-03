@@ -10,10 +10,12 @@ import SwiftData
 
 @main
 struct aula_senacApp: App {
+    let container = SharedModelContainer.make()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: [TodoList.self, TodoItem.self])
+        .modelContainer(container)
     }
 }

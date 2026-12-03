@@ -11,6 +11,7 @@ import SwiftData
 struct ListsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \TodoList.createdAt, order: .reverse) private var lists: [TodoList]
+    @Query private var allItems: [TodoItem]
 
     @Bindable var viewModel: TodoListViewModel
 
@@ -28,7 +29,7 @@ struct ListsView: View {
 
                         Spacer()
 
-                        Text("\(viewModel.pendingCount(for: list))")
+                        Text("\(viewModel.pendingCount(for: list, in: allItems))")
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }

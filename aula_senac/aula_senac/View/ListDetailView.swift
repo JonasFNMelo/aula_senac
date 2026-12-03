@@ -12,14 +12,23 @@ struct ListDetailView: View {
     @Environment(\.modelContext) private var modelContext
     
     @State private var viewModel: ListDetailViewModel
+    /// @Query atualiza a tela quando chegam itens do iCloud;
+    /// list.items sozinho não avisa a View.
+    @Query private var items: [TodoItem]
+
+    private var sortedItems: [TodoItem] { viewModel.sorted(items) }
     
     init(list: TodoList) {
         _viewModel = State(initialValue: ListDetailViewModel(list: list))
+        let listID = list.id
+        _items = Query(filter: #Predicate<TodoItem> { item in
+            item.list?.id == listID
+        })
     }
     
     var body: some View {
         List {
-            ForEach(viewModel.sortedItems) { item in
+            ForEach(sortedItems) { item in
                 HStack(spacing: 12) {
                     Image(systemName: item.isCompleted ? "checkmark.circle.fill" : "circle")
                         .font(.title3)
@@ -37,7 +46,7 @@ struct ListDetailView: View {
                 }
             }
             .onDelete { offsets in
-                viewModel.deleteItems(at: offsets)
+                viewModel.deleteItems(at: offsets, from: sortedItems)
             }
         }
         .navigationTitle(viewModel.list.title)
