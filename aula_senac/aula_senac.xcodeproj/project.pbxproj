@@ -15,7 +15,6 @@
 		917F80B030C1100000E84B9A /* Exceptions for "aula_senac" folder in "aula_senac_iPhone" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Model/SharedModelContainer.swift,
 				Model/ToDoItem.swift,
 				Model/ToDoList.swift,
 				View/Components/NewItemSheet.swift,
