@@ -15,17 +15,20 @@ struct ContentView: View {
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             ListsView(viewModel: viewModel)
-                .navigationSplitViewColumnWidth(min: 220, ideal: 260)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         } detail: {
             if let selectedList = viewModel.selectedList {
                 ListDetailView(list: selectedList)
                     .id(selectedList.id)
             } else {
-                EmptyListView()
+                ContentUnavailableView("Selecione uma lista", systemImage: "list.bullet")
             }
         }
+        #if os(macOS)
+        .frame(minWidth: 400, minHeight: 450)
+        #endif
         .onAppear {
             viewModel.attach(modelContext: modelContext)
         }

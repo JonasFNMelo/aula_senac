@@ -15,6 +15,13 @@ struct ListDetailView: View {
     /// @Query atualiza a tela quando chegam itens do iCloud;
     /// list.items sozinho não avisa a View.
     @Query private var items: [TodoItem]
+    
+    @State private var searchText = ""
+    @State private var showInspector = false
+    @AppStorage("showCompleted") private var showCompleted = true
+    #if os(macOS)
+    @State private var hoveredItemID: PersistentIdentifier?
+    #endif
 
     private var sortedItems: [TodoItem] { viewModel.sorted(items) }
     
@@ -44,12 +51,40 @@ struct ListDetailView: View {
                 .onTapGesture {
                     viewModel.toggleCompletion(for: item)
                 }
+                .help("Clique para concluir ou reabrir")
+                #if os(macOS)
+                .padding(.vertical, 2)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(hoveredItemID == item.persistentModelID ? Color.primary.opacity(0.06) : .clear)
+                )
+                .onHover { isHovering in
+                    hoveredItemID = isHovering ? item.persistentModelID : nil
+                }
+                #endif
+                .contextMenu {
+                    Button(item.isCompleted ? "Reabrir" : "Concluir") {
+                        viewModel.toggleCompletion(for: item)
+                    }
+                    Button("Excluir", role: .destructive) {
+                        if let index = sortedItems.firstIndex(of: item) {
+                            viewModel.deleteItems(at: IndexSet(integer: index), from: sortedItems)
+                        }
+                    }
+                }
             }
             .onDelete { offsets in
                 viewModel.deleteItems(at: offsets, from: sortedItems)
             }
         }
         .navigationTitle(viewModel.list.title)
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Buscar lembretes")
+        .inspector(isPresented: $showInspector) {
+            ListStatsInspector(items: items)
+        }
+        #if os(macOS)
+        .navigationSubtitle("\(items.filter { !$0.isCompleted }.count) pendentes")
+        #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 ViewThatFits(in: .horizontal) {
@@ -59,13 +94,15 @@ struct ListDetailView: View {
                         Label("Novo Lembrete", systemImage: "plus")
                             .labelStyle(.titleAndIcon)
                     }
-                    
-                    Button {
-                        viewModel.isShowingNewItemSheet = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
                 }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showInspector.toggle()
+                } label: {
+                    Label("Inspetor", systemImage: "sidebar.trailing")
+                }
+                .help("Mostrar ou ocultar o inspetor")
             }
         }
         .sheet(isPresented: $viewModel.isShowingNewItemSheet) {

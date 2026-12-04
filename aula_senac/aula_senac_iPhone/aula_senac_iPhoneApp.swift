@@ -11,7 +11,21 @@ import SwiftData
 @main
 struct aula_senac_iPhoneApp: App {
     // Mesmo container do app de Mac: mesmo schema e mesmo container do CloudKit.
-    let container = SharedModelContainer.make()
+    var container: ModelContainer {
+        
+        let schema = Schema([TodoList.self, TodoItem.self])
+        
+        let config = ModelConfiguration(
+            schema: schema,
+            cloudKitDatabase: .private("iCloud.JonasMelo.aula-senac")
+        )
+        
+        do {
+            return try ModelContainer(for: schema, configurations: config)
+        } catch {
+            fatalError("Erro ao criar ModelContainer: \(error)")
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
