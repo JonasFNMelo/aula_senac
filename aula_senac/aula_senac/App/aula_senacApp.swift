@@ -17,5 +17,24 @@ struct aula_senacApp: App {
             ContentView()
         }
         .modelContainer(container)
+        #if os(macOS)
+        .defaultSize(width: 1000, height: 650)
+        .windowResizability(.contentMinSize)
+        .commands {
+            AppCommands()
+        }
+        #endif
+
+        #if os(macOS)
+        Settings {
+            SettingsView()
+        }
+
+        MenuBarExtra("Lembretes", systemImage: "checklist") {
+            MenuBarContent()
+        }
+        .menuBarExtraStyle(.window)
+        .modelContainer(container)
+        #endif
     }
 }

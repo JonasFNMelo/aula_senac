@@ -44,7 +44,10 @@ struct NewItemSheet: View {
         }
         .padding(20)
         .frame(minWidth: 300)
+        .frame(minWidth: 300)
+        #if os(iOS)
         .presentationDetents([.height(170)])
+        #endif
         .onAppear {
             isTitleFocused = true
         }
