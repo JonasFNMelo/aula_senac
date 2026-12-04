@@ -27,15 +27,6 @@ struct ListsScreen: View {
                 viewModel.deleteLists(at: offsets, from: lists)
             }
         }
-        .overlay {
-            if lists.isEmpty {
-                ContentUnavailableView(
-                    "Nenhuma lista",
-                    systemImage: "list.bullet",
-                    description: Text("Toque em + para criar sua primeira lista. Listas criadas no Mac aparecem aqui também.")
-                )
-            }
-        }
         .navigationTitle("Minhas Listas")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

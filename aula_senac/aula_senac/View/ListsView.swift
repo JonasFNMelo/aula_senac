@@ -34,7 +34,7 @@ struct ListsView: View {
                             .monospacedDigit()
                     }
                     .padding(.vertical, 2)
-                    #if macOS
+                    #if os(macOS)
                     .contextMenu {
                         Button("Excluir", role: .destructive) {
                             viewModel.deleteList(list)
@@ -47,16 +47,14 @@ struct ListsView: View {
                 viewModel.deleteLists(at: offsets, from: lists)
             }
         }
-        .overlay {
-            if lists.isEmpty {
-                ContentUnavailableView(
-                    "Nenhuma lista",
-                    systemImage: "list.bullet",
-                    description: Text("Toque em + para criar sua primeira lista.")
-                )
+        .navigationTitle("Minhas Listas")
+        #if os(macOS)
+        .onDeleteCommand {
+            if let list = viewModel.selectedList {
+                viewModel.deleteList(list)
             }
         }
-        .navigationTitle("Minhas Listas")
+        #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -64,6 +62,7 @@ struct ListsView: View {
                 } label: {
                     Label("Nova Lista", systemImage: "plus")
                 }
+                .help("Nova lista")
             }
         }
         .sheet(isPresented: $viewModel.isShowingNewListSheet) {
