@@ -16,7 +16,6 @@ struct ListDetailView: View {
     /// list.items sozinho não avisa a View.
     @Query private var items: [TodoItem]
     
-    @State private var searchText = ""
     @State private var showInspector = false
     @AppStorage("showCompleted") private var showCompleted = true
     #if os(macOS)
@@ -51,7 +50,6 @@ struct ListDetailView: View {
                 .onTapGesture {
                     viewModel.toggleCompletion(for: item)
                 }
-                .help("Clique para concluir ou reabrir")
                 #if os(macOS)
                 .padding(.vertical, 2)
                 .background(
@@ -63,9 +61,6 @@ struct ListDetailView: View {
                 }
                 #endif
                 .contextMenu {
-                    Button(item.isCompleted ? "Reabrir" : "Concluir") {
-                        viewModel.toggleCompletion(for: item)
-                    }
                     Button("Excluir", role: .destructive) {
                         if let index = sortedItems.firstIndex(of: item) {
                             viewModel.deleteItems(at: IndexSet(integer: index), from: sortedItems)
@@ -78,13 +73,9 @@ struct ListDetailView: View {
             }
         }
         .navigationTitle(viewModel.list.title)
-        .searchable(text: $searchText, placement: .toolbar, prompt: "Buscar lembretes")
         .inspector(isPresented: $showInspector) {
             ListStatsInspector(items: items)
         }
-        #if os(macOS)
-        .navigationSubtitle("\(items.filter { !$0.isCompleted }.count) pendentes")
-        #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 ViewThatFits(in: .horizontal) {
@@ -94,8 +85,15 @@ struct ListDetailView: View {
                         Label("Novo Lembrete", systemImage: "plus")
                             .labelStyle(.titleAndIcon)
                     }
+                    
+                    Button {
+                        viewModel.isShowingNewItemSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
                 }
             }
+            
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     showInspector.toggle()

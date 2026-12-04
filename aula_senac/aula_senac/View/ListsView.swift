@@ -48,6 +48,7 @@ struct ListsView: View {
             }
         }
         .navigationTitle("Minhas Listas")
+        // Barra superior esquerda, no edit, botão de deletar
         #if os(macOS)
         .onDeleteCommand {
             if let list = viewModel.selectedList {
